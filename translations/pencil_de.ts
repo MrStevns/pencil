@@ -3711,9 +3711,7 @@ Sind Sie sicher, dass Sie fortfahren möchten?</translation>
         <source>This feature is work in progress and may not currently allow for the same features as the current undo/redo system. Once enabled, you'll need to restart the application to start using it. 
 
 Do you still want to try?</source>
-        <translation>Diese Funktion befindet sich noch in Arbeit und bietet derzeit möglicherweise nicht denselben Funktionsumfang wie das aktuelle Rückgängig/Wiederholen-System. Nach der Aktivierung müssen Sie die Anwendung neu starten, um es zu nutzen.
-
-Möchten Sie sie dennoch testen?</translation>
+        <translation>Diese Funktion befindet sich noch in Arbeit und bietet derzeit möglicherweise nicht denselben Funktionsumfang wie das aktuelle Rückgängig/Wiederholen-System. Nach der Aktivierung müssen Sie die Anwendung neu starten, um sie zu nutzen.Möchten Sie sie dennoch testen?</translation>
     </message>
     <message>
         <location filename="../app/src/generalpage.cpp" line="394"/>
@@ -3856,7 +3854,7 @@ Lesen Sie die Anleitungen und versuchen es noch einmal.</translation>
     <message>
         <location filename="../app/ui/importlayersdialog.ui" line="51"/>
         <source>2. Select layers from file:</source>
-        <translation>2. Ebenen aus Datei auswählen: </translation>
+        <translation>2. Ebenen aus Datei auswählen:</translation>
     </message>
     <message>
         <location filename="../app/ui/importlayersdialog.ui" line="76"/>
