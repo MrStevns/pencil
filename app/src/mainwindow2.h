@@ -73,7 +73,7 @@ public slots:
     void openLayerOpacityDialog();
     void openAddTranspToPaperDialog();
     void currentLayerChanged();
-    void selectionChanged();
+    void selectionChanged(bool active);
     void viewFlipped();
 
 public:

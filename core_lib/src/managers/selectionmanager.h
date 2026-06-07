@@ -150,11 +150,13 @@ public:
     bool canCommitSelection() const;
 
 signals:
-    void selectionChanged();
+    void selectionChanged(bool active);
     void selectionReset();
     void needDeleteSelection();
 
 private:
+    void notifySelectionChanged();
+
     void createEditor();
     void invalidateEditor();
 

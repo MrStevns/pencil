@@ -103,7 +103,7 @@ void SelectionManager::createEditor()
                     if (editorIndex > mBitmapEditors.size() - 1) { return; }
 
                     mBitmapEditors[editorIndex].bitmapEditor.onRenderJobDone(jobId);
-                    emit selectionChanged();
+                    notifySelectionChanged();
                 }));
             }
             mActiveBitmapEditor = editor;
@@ -116,6 +116,11 @@ void SelectionManager::createEditor()
         default:
             break;
     }
+}
+
+void SelectionManager::notifySelectionChanged()
+{
+    emit selectionChanged(somethingSelected());
 }
 
 bool SelectionManager::canCommitSelection() const
@@ -163,7 +168,7 @@ void SelectionManager::invalidateEditor()
         default:
             break;
     }
-    emit selectionChanged();
+    notifySelectionChanged();
 }
 
 SelectionBitmapEditor* SelectionManager::findActiveSelectionBitmapEditor(int layerId, KeyFrame* keyFrame)
@@ -190,7 +195,7 @@ void SelectionManager::setSelection(const QRectF& rect)
         break;
     }
 
-    emit selectionChanged();
+    notifySelectionChanged();
 }
 
 void SelectionManager::deselect()
@@ -543,7 +548,7 @@ void SelectionManager::setSmoothTransform(bool smoothTransform)
         break;
     }
 
-    emit selectionChanged();
+    notifySelectionChanged();
 }
 
 void SelectionManager::calculateSelectionTransformation()
@@ -571,7 +576,7 @@ void SelectionManager::flipSelection(bool flipVertical)
     default:
         return;
     }
-    emit selectionChanged();
+    notifySelectionChanged();
 }
 
 void SelectionManager::resetSelectionProperties()
@@ -583,6 +588,6 @@ void SelectionManager::resetSelectionProperties()
     default:
         return;
     }
-    emit selectionChanged();
+    notifySelectionChanged();
 }
 

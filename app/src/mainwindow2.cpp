@@ -139,9 +139,6 @@ MainWindow2::MainWindow2(QWidget* parent) :
 
     readSettings();
 
-    selectionChanged();
-    currentLayerChanged();
-
     connect(mEditor, &Editor::needSave, this, &MainWindow2::autoSave);
 
     mAutoSaver = new AutosaverByTime(mEditor->preference(), this);
@@ -632,7 +629,6 @@ void MainWindow2::openRepositionDialog()
 
 void MainWindow2::closeRepositionDialog()
 {
-    selectionChanged();
     mReposDialog = nullptr;
 }
 
@@ -646,10 +642,23 @@ void MainWindow2::currentLayerChanged()
     ui->actionShowOutlinesOnly->setEnabled(isVector);
 }
 
-void MainWindow2::selectionChanged()
+void MainWindow2::selectionChanged(bool active)
 {
-    bool somethingSelected = mEditor->select()->somethingSelected();
-    ui->menuSelection->setEnabled(somethingSelected);
+    ui->menuEdit->setDisabled(active);
+    ui->menuSelection->setEnabled(active);
+
+    ui->menuFile->setDisabled(active);
+    ui->menuLayer->setDisabled(active);
+    for (QAction* action : ui->menuAnimation->actions()) {
+        action->setDisabled(active);
+    }
+    // Keep this action active always
+    ui->actionReposition_Selected_Frames->setEnabled(true);
+
+    ui->menuPrepare_scanned_drawings->setEnabled(active);
+
+
+    mTimeLine->setDisabled(active);
 }
 
 void MainWindow2::viewFlipped()
