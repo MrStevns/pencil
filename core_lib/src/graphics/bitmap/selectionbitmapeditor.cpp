@@ -71,6 +71,7 @@ void SelectionBitmapEditor::setSelection(const QPolygon& polygon)
     // As such we adjust the bounds.
     mState->selectionImageBounds = polygon.boundingRect().adjusted(0, 0,-1,-1);
 
+    mTransformEditor.resetState();
     mTransformEditor.setTransformAnchor(mTransformEditor.resolveAnchorPoint(QPoint(), mState->selectionGeometry, 0));
 
     createImageCache();
