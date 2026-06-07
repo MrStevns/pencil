@@ -33,6 +33,8 @@ public slots:
     void checkboxStateChanged(int i);
     void updateLayersBox();
 
+    void onSelectionChanged(bool active);
+
 signals:
     void closeDialog();
 

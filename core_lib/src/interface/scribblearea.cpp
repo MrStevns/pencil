@@ -1050,7 +1050,6 @@ void ScribbleArea::paintSelectionVisuals(QPainter &painter)
                             mEditor->currentLayerIndex(),
                             static_cast<const TransformTool*>(editor()->tools()->getTool(SELECT))->transformSettings(),
                             params);
-    emit selectionUpdated();
 }
 
 BitmapImage* ScribbleArea::currentBitmapImage(Layer* layer) const

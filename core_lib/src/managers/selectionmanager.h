@@ -151,7 +151,6 @@ public:
 
 signals:
     void selectionChanged(bool active);
-    void selectionReset();
     void needDeleteSelection();
 
 private:

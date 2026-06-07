@@ -126,7 +126,6 @@ public:
 
 signals:
     void multiLayerOnionSkinChanged(bool);
-    void selectionUpdated();
 
     void requestFocus(QWidget* widget);
 
