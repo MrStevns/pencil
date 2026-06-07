@@ -310,6 +310,8 @@ void SelectionBitmapEditor::flipSelection(bool flipVertical)
 {
     if (!mIsValid) { return; }
     mTransformEditor.flipSelection(flipVertical);
+
+    calculateSelectionTransformation();
 }
 
 void SelectionBitmapEditor::discardChanges()
