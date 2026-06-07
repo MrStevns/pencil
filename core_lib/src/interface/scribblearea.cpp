@@ -348,8 +348,10 @@ void ScribbleArea::onLayerChanged()
     invalidateAllCache();
 }
 
-void ScribbleArea::onSelectionChanged()
+void ScribbleArea::onSelectionChanged(bool active)
 {
+    mSelectionPainter.setEnabled(active);
+
     int currentFrame = mEditor->currentFrame();
     invalidateCacheForFrame(currentFrame);
     updateFrame();
@@ -1043,12 +1045,15 @@ void ScribbleArea::paintSelectionVisuals(QPainter &painter)
 
     QRectF currentSelectionRect = selectMan->mySelectionRect();
 
-    TransformParameters params = { currentSelectionRect, selectMan->currentTransformAnchor(), editor()->view()->getView(), selectMan->selectionTransform() };
+    TransformParameters params = { currentSelectionRect,
+                                   selectMan->currentTransformAnchor(),
+                                   editor()->view()->getView(),
+                                   selectMan->selectionTransform()
+                                 };
 
     mSelectionPainter.paint(painter,
                             object,
                             mEditor->currentLayerIndex(),
-                            static_cast<const TransformTool*>(editor()->tools()->getTool(SELECT))->transformSettings(),
                             params);
 }
 
@@ -1530,4 +1535,10 @@ void ScribbleArea::paletteColorChanged(QColor color)
     }
 
     invalidateAllCache();
+}
+
+void ScribbleArea::setSelectionOverlayOptions(const SelectionPainterOptions& options)
+{
+    mSelectionPainter.setPainterOptions(options);
+    updateFrame();
 }

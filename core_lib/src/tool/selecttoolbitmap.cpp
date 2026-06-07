@@ -52,6 +52,18 @@ void SelectTool::bitmapToolPressEvent(PointerEvent* event, BitmapTool& tool)
     mScribbleArea->updateToolCursor();
 }
 
+void SelectTool::enteringThisBitmapTool(BitmapTool& tool)
+{
+    tool.selectionSet = mEditor->select()->somethingSelected();
+
+    auto options = SelectionPainterOptions();
+    options.enabled = true;
+    options.showHandles = true;
+    options.showSelectionInfo = transformSettings().showSelectionInfoEnabled();
+
+    mSelectionPainter.setPainterOptions(options);
+}
+
 void SelectTool::bitmapToolMoveEvent(PointerEvent* event, BitmapTool& tool)
 {
     QPointF canvasPos = event->canvasPos().toPoint();
@@ -130,16 +142,20 @@ QRectF SelectTool::bitmapToolDragSelection(const QRectF& selection, const QPoint
 
 void SelectTool::bitmapToolPaintEvent(QPainter& painter, const QRect, const BitmapTool& tool)
 {
-    if (tool.dragState.selectionRect.isNull()) { return; }
+    auto selectMan = mEditor->select();
+    QRectF selectionRect = tool.dragState.selectionRect;
+
+    if (selectionRect.isNull()) { return; }
 
     Object* object = mEditor->object();
-    auto selectMan = mEditor->select();
 
-    TransformParameters params = { tool.dragState.selectionRect, tool.dragState.selectionRect.center(), mEditor->view()->getView(), selectMan->selectionTransform() };
+    TransformParameters params = { selectionRect,
+                                   selectionRect.center(),
+                                   mEditor->view()->getView(),
+                                   selectMan->selectionTransform()};
 
     mSelectionPainter.paint(painter,
                             object,
                             mEditor->currentLayerIndex(),
-                            transformSettings(),
                             params);
 }

@@ -99,7 +99,7 @@ public:
     void onLayerChanged();
 
     /** Selection was changed, keep cache */
-    void onSelectionChanged();
+    void onSelectionChanged(bool active);
 
     /** Onion skin type changed, all frames will be affected.
      * All cache will be invalidated */
@@ -123,6 +123,8 @@ public:
 
     void keyEvent(QKeyEvent* event);
     void keyEventForSelection(QKeyEvent* event);
+
+    void setSelectionOverlayOptions(const SelectionPainterOptions& options);
 
 signals:
     void multiLayerOnionSkinChanged(bool);

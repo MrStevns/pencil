@@ -17,7 +17,8 @@ GNU General Public License for more details.
 #include "selectionpainter.h"
 
 #include "object.h"
-#include "qpainter.h"
+
+#include <QPainter>
 
 SelectionPainter::SelectionPainter()
 {
@@ -26,12 +27,13 @@ SelectionPainter::SelectionPainter()
 void SelectionPainter::paint(QPainter& painter,
                              const Object* object,
                              int layerIndex,
-                             const TransformToolProperties& toolProperties,
                              TransformParameters& tParams)
 {
     Layer* layer = object->getLayer(layerIndex);
 
     if (layer == nullptr) { return; }
+
+    if (!mOptions.enabled) { return; }
 
     QTransform transform = tParams.selectionTransform * tParams.viewTransform;
     QPolygonF projectedSelectionPolygon = transform.map(tParams.originalSelectionPolygon);
@@ -59,27 +61,29 @@ void SelectionPainter::paint(QPainter& painter,
     painter.setBrush(QBrush(Qt::gray));
     int radius = HANDLE_WIDTH / 2;
 
-    const QRectF topLeftCorner = QRectF(projectedSelectionPolygon[0].x() - radius,
-                                        projectedSelectionPolygon[0].y() - radius,
-                                        HANDLE_WIDTH, HANDLE_WIDTH);
-    painter.drawRect(topLeftCorner);
-
-    const QRectF topRightCorner = QRectF(projectedSelectionPolygon[1].x() - radius,
-                                         projectedSelectionPolygon[1].y() - radius,
-                                         HANDLE_WIDTH, HANDLE_WIDTH);
-    painter.drawRect(topRightCorner);
-
-    const QRectF bottomRightCorner = QRectF(projectedSelectionPolygon[2].x() - radius,
-                                            projectedSelectionPolygon[2].y() - radius,
+    if (mOptions.showHandles) {
+        const QRectF topLeftCorner = QRectF(projectedSelectionPolygon[0].x() - radius,
+                                            projectedSelectionPolygon[0].y() - radius,
                                             HANDLE_WIDTH, HANDLE_WIDTH);
-    painter.drawRect(bottomRightCorner);
+        painter.drawRect(topLeftCorner);
 
-    const QRectF bottomLeftCorner = QRectF(projectedSelectionPolygon[3].x() - radius,
-                                           projectedSelectionPolygon[3].y() - radius,
-                                           HANDLE_WIDTH, HANDLE_WIDTH);
-    painter.drawRect(bottomLeftCorner);
+        const QRectF topRightCorner = QRectF(projectedSelectionPolygon[1].x() - radius,
+                                             projectedSelectionPolygon[1].y() - radius,
+                                             HANDLE_WIDTH, HANDLE_WIDTH);
+        painter.drawRect(topRightCorner);
 
-    if (toolProperties.showSelectionInfoEnabled()) {
+        const QRectF bottomRightCorner = QRectF(projectedSelectionPolygon[2].x() - radius,
+                                                projectedSelectionPolygon[2].y() - radius,
+                                                HANDLE_WIDTH, HANDLE_WIDTH);
+        painter.drawRect(bottomRightCorner);
+
+        const QRectF bottomLeftCorner = QRectF(projectedSelectionPolygon[3].x() - radius,
+                                               projectedSelectionPolygon[3].y() - radius,
+                                               HANDLE_WIDTH, HANDLE_WIDTH);
+        painter.drawRect(bottomLeftCorner);
+    }
+
+    if (mOptions.showSelectionInfo) {
         paintSelectionInfo(painter, transform, tParams.originalSelectionPolygon.toPolygon(), projectedSelectionPolygon);
     }
 }

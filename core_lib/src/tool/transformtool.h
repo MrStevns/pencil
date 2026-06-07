@@ -19,6 +19,8 @@ GNU General Public License for more details.
 
 #include "basetool.h"
 
+#include "selectionpainter.h"
+
 class TransformTool : public BaseTool
 {
     Q_OBJECT
@@ -31,6 +33,9 @@ public:
 
     void setShowSelectionInfo(bool enabled);
     void setAntiAliasingEnabled(bool enabled);
+
+    bool enteringThisTool() override;
+    bool leavingThisTool() override;
 
 signals:
     void showSelectionInfoChanged(bool enabled);

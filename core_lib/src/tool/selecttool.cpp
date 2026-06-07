@@ -72,6 +72,17 @@ QCursor SelectTool::cursor()
     return cursor;
 }
 
+bool SelectTool::enteringThisTool()
+{
+    Layer* currentLayer = mEditor->layers()->currentLayer();
+    if (currentLayer == nullptr) { return false; }
+
+    if (currentLayer->type() == Layer::BITMAP) {
+        enteringThisBitmapTool(mBitmapTool);
+    }
+    return TransformTool::enteringThisTool();
+}
+
 QCursor SelectTool::createCursorForDragHandle(const DragHandle& dragHandle)
 {
     mCursorPixmapCache.fill(QColor(255, 255, 255, 0));

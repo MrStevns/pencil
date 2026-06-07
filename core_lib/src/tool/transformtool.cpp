@@ -17,6 +17,8 @@ GNU General Public License for more details.
 #include "transformtool.h"
 
 #include "editor.h"
+#include "scribblearea.h"
+#include "selectionmanager.h"
 
 TransformTool::TransformTool(QObject* parent) : BaseTool(parent)
 {
@@ -39,4 +41,26 @@ void TransformTool::setAntiAliasingEnabled(bool enabled)
 {
     toolProperties().setBaseValue(TransformToolProperties::ANTI_ALIASING_ENABLED, enabled);
     emit antiAliasingChanged(enabled);
+}
+
+bool TransformTool::enteringThisTool()
+{
+    auto options = SelectionPainterOptions();
+    options.enabled = true;
+    options.showHandles = true;
+    options.showSelectionInfo = transformSettings().showSelectionInfoEnabled();
+    mScribbleArea->setSelectionOverlayOptions(options);
+
+    return BaseTool::enteringThisTool();
+}
+
+bool TransformTool::leavingThisTool()
+{
+    auto options = SelectionPainterOptions();
+    options.enabled = mEditor->select()->somethingSelected();
+    options.showHandles = false;
+    options.showSelectionInfo = false;
+    mScribbleArea->setSelectionOverlayOptions(options);
+
+    return BaseTool::leavingThisTool();
 }

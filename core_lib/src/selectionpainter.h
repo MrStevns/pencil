@@ -21,8 +21,6 @@ GNU General Public License for more details.
 #include <QPolygonF>
 #include <QTransform>
 
-#include "toolproperties.h"
-
 class QPainter;
 class Object;
 
@@ -36,17 +34,29 @@ struct TransformParameters
     QTransform selectionTransform;
 };
 
+struct SelectionPainterOptions
+{
+    bool showHandles;
+    bool enabled;
+    bool showSelectionInfo;
+};
+
 class SelectionPainter
 {
 public:
     SelectionPainter();
 
-    void paint(QPainter& painter, const Object* object, int layerIndex, const TransformToolProperties& toolProperties, TransformParameters& transformParameters);
+    void paint(QPainter& painter, const Object* object, int layerIndex, TransformParameters& transformParameters);
+
+    void setPainterOptions(const SelectionPainterOptions& painterOptions) { mOptions = painterOptions; }
+    void setEnabled(bool enabled) { mOptions.enabled = enabled; }
 
 private:
     void paintSelectionInfo(QPainter& painter, const QTransform& selectionTransform, const QPolygon& selectionPolygon, const QPolygonF& projectedPolygonF);
 
     const static int HANDLE_WIDTH = 6;
+
+    SelectionPainterOptions mOptions;
 };
 
 #endif // SelectionPainter_H

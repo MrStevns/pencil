@@ -76,6 +76,8 @@ private: // Bitmap
 
     QRectF bitmapToolDragSelection(const QRectF& selection, const QPointF& currentPoint, const DragState& dragState) const;
 
+    void enteringThisBitmapTool(BitmapTool& tool);
+
 private: // Vector
     void vectorToolPressEvent(PointerEvent* event, VectorTool& tool);
     void vectorToolMoveEvent(PointerEvent* event, VectorTool& tool);
@@ -95,6 +97,7 @@ protected:
     void paint(QPainter &painter, const QRect &blitRect) override;
 private:
 
+    bool enteringThisTool() override;
     QCursor createCursorForDragHandle(const DragHandle& dragHandle);
 
     QPixmap mCursorPixmapCache = QPixmap(24, 24);

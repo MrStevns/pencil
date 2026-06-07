@@ -146,6 +146,5 @@ void SelectTool::vectorToolPaintEvent(QPainter& painter, const QRect blitRect, c
     mSelectionPainter.paint(painter,
                             object,
                             mEditor->currentLayerIndex(),
-                            transformSettings(),
                             params);
 }
