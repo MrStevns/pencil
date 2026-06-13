@@ -159,10 +159,14 @@ void MoveTool::bitmapToolTransformSelection(const PointerEvent* event, const Bit
 
 void MoveTool::bitmapToolEnterEvent(BitmapTool &tool)
 {
-    applyTransformation();
+    if (mEditor->select()->somethingSelected()) {
+        applyTransformation();
+    }
 }
 
 void MoveTool::bitmapToolLeaveEvent(BitmapTool &tool)
 {
-    applyTransformation();
+    if (mEditor->select()->somethingSelected()) {
+        applyTransformation();
+    }
 }

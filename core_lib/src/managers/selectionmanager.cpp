@@ -116,6 +116,8 @@ void SelectionManager::createEditor()
         default:
             break;
     }
+
+    notifySelectionChanged();
 }
 
 void SelectionManager::notifySelectionChanged()
@@ -174,7 +176,7 @@ void SelectionManager::invalidateEditor()
 SelectionBitmapEditor* SelectionManager::findActiveSelectionBitmapEditor(int layerId, KeyFrame* keyFrame)
 {
     for (auto& entry : mBitmapEditors) {
-        if (layerId == entry.layerID && entry.bitmapEditor.belongsTo(keyFrame->pos())) {
+        if (layerId == entry.layerID && entry.bitmapEditor.isValid() && entry.bitmapEditor.belongsTo(keyFrame->pos())) {
             return &entry.bitmapEditor;
         }
     }

@@ -28,10 +28,6 @@ SelectionBitmapEditor::SelectionBitmapEditor(BitmapImage* bitmapImage)
 SelectionBitmapEditor::~SelectionBitmapEditor()
 {
     qDebug() << "deinit SelectionBitmapEditor";
-
-    if (mIsValid) {
-        invalidate();
-    }
 }
 
 void SelectionBitmapEditor::invalidate()
@@ -382,4 +378,11 @@ void SelectionBitmapEditor::onRenderJobDone(int jobId)
         mState->transformedImage = result.transformedImage;
         mState->transformedImageBounds = result.transformedBounds;
     }
+}
+
+bool SelectionBitmapEditor::isValid() const
+{
+    if (!mIsValid) { return false; }
+
+    return !mState->selectionGeometry.isEmpty();
 }

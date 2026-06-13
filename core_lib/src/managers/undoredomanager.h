@@ -110,7 +110,6 @@ struct UndoSaveState {
     int currentFrameIndex = 0;
     Layer::LAYER_TYPE layerType = Layer::UNDEFINED;
     std::unique_ptr<KeyFrame> keyframe;
-    SelectionSaveState selectionState = {};
 
     UserSaveState userState = {};
 };

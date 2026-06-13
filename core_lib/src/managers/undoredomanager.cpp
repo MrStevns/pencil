@@ -223,18 +223,8 @@ void UndoRedoManager::replaceBitmap(const UndoSaveState& undoState, const QStrin
                                                description,
                                                editor());
 
-    const SelectionSaveState& selectionState = undoState.selectionState;
-    if (selectionState.bounds.isValid()) {
-        new TransformCommand(selectionState.bounds,
-                             selectionState.translation,
-                             selectionState.rotationAngle,
-                             selectionState.scaleX,
-                             selectionState.scaleY,
-                             selectionState.anchor,
-                             true, // roundPixels
-                             description,
-                             editor(), element);
-    }
+    new TransformBitmapCommand(description,
+                         editor(), element);
 
     pushCommand(element);
 }
@@ -247,18 +237,11 @@ void UndoRedoManager::replaceVector(const UndoSaveState& undoState, const QStrin
                                                  description,
                                                  editor());
 
-    const SelectionSaveState& selectionState = undoState.selectionState;
-    if (selectionState.bounds.isValid()) {
-        new TransformCommand(selectionState.bounds,
-                             selectionState.translation,
-                             selectionState.rotationAngle,
-                             selectionState.scaleX,
-                             selectionState.scaleY,
-                             selectionState.anchor,
-                             false, // Round pixels
-                             description,
-                             editor(), element);
-    }
+    // const SelectionSaveState& selectionState = undoState.selectionState;
+    // if (selectionState.bounds.isValid()) {
+    //     new TransformCommand(description,
+    //                          editor(), element);
+    // }
     pushCommand(element);
 }
 
@@ -287,19 +270,6 @@ void UndoRedoManager::initCommonKeyFrameState(UndoSaveState* undoSaveState) cons
     undoSaveState->layerType = layer->type();
     undoSaveState->layerId = layer->id();
     undoSaveState->currentFrameIndex = editor()->currentFrame();
-
-    if (layer->type() == Layer::BITMAP || layer->type() == Layer::VECTOR) {
-        auto selectMan = editor()->select();
-        if (selectMan->somethingSelected()) {
-            undoSaveState->selectionState = SelectionSaveState(
-                selectMan->mySelectionRect(),
-                selectMan->myRotation(),
-                selectMan->myScaleX(),
-                selectMan->myScaleY(),
-                selectMan->myTranslation(),
-                selectMan->currentTransformAnchor());
-        }
-    }
 
     const int frameIndex = editor()->currentFrame();
     auto keyframe = layer->getKeyFrameWhichCovers(frameIndex);

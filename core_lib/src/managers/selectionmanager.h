@@ -149,14 +149,15 @@ public:
 
     bool canCommitSelection() const;
 
+    void createEditor();
+
+    void notifySelectionChanged();
+
 signals:
     void selectionChanged(bool active);
     void needDeleteSelection();
 
 private:
-    void notifySelectionChanged();
-
-    void createEditor();
     void invalidateEditor();
 
     SelectionBitmapEditor* findActiveSelectionBitmapEditor(int layerId, KeyFrame* keyFrame);

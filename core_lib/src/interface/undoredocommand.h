@@ -34,7 +34,7 @@ class PreferenceManager;
 class SoundClip;
 class Camera;
 class KeyFrame;
-class TransformCommand;
+class TransformBitmapCommand;
 
 class UndoRedoCommand : public QUndoCommand
 {
@@ -132,12 +132,15 @@ public:
     void undo() override;
     void redo() override;
 
-private:
-    int undoLayerId = 0;
-    int redoLayerId = 0;
+    BitmapImage* redoBitmap() { return &mRedoBitmap; }
+    BitmapImage* undoBitmap() { return &mUndoBitmap; }
 
-    BitmapImage undoBitmap;
-    BitmapImage redoBitmap;
+private:
+    int mUndoLayerId = 0;
+    int mRedoLayerId = 0;
+
+    BitmapImage mUndoBitmap;
+    BitmapImage mRedoBitmap;
 };
 
 class VectorReplaceCommand : public UndoRedoCommand
@@ -160,52 +163,21 @@ private:
     VectorImage redoVector;
 };
 
-class TransformCommand : public UndoRedoCommand
+class TransformBitmapCommand : public UndoRedoCommand
 
 {
 public:
-    TransformCommand(const QRectF& undoSelectionRect,
-                     const QPointF& undoTranslation,
-                     const qreal undoRotationAngle,
-                     const qreal undoScaleX,
-                     const qreal undoScaleY,
-                     const QPointF& undoTransformAnchor,
-                     const bool roundPixels,
-                     const QString& description,
+    TransformBitmapCommand(const QString& description,
                      Editor* editor,
-                     QUndoCommand* parent = nullptr);
+                     BitmapReplaceCommand* parent = nullptr);
 
     void undo() override;
     void redo() override;
 
 private:
-    void apply(const QRectF& selectionRect,
-               const QPointF& translation,
-               const qreal rotationAngle,
-               const qreal scaleX,
-               const qreal scaleY,
-               const QPointF& selectionAnchor,
-               const bool roundPixels);
+    void apply(const SelectionBitmapState& state);
 
-    QRectF undoSelectionRect;
-    QRectF redoSelectionRect;
-
-    QPointF undoAnchor;
-    QPointF redoAnchor;
-
-    QPointF undoTranslation;
-    QPointF redoTranslation;
-
-    qreal undoScaleX;
-    qreal undoScaleY;
-
-    qreal redoScaleX;
-    qreal redoScaleY;
-
-    qreal undoRotationAngle;
-    qreal redoRotationAngle;
-
-    bool roundPixels;
+    BitmapReplaceCommand* mParent = nullptr;
 };
 
 #endif // UNDOREDOCOMMAND_H

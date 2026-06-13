@@ -206,18 +206,18 @@ void MoveKeyFramesCommand::redo()
     emit editor()->framesModified();
 }
 BitmapReplaceCommand::BitmapReplaceCommand(const BitmapImage* undoBitmap,
-                             const int undoLayerId,
-                             const QString& description,
-                             Editor *editor,
-                             QUndoCommand *parent) : UndoRedoCommand(editor, parent)
+                                           const int undoLayerId,
+                                           const QString& description,
+                                           Editor *editor,
+                                           QUndoCommand* parent) : UndoRedoCommand(editor, parent)
 {
 
-    this->undoBitmap = *undoBitmap;
-    this->undoLayerId = undoLayerId;
+    this->mUndoBitmap = *undoBitmap;
+    this->mUndoLayerId = undoLayerId;
 
     Layer* layer = editor->layers()->currentLayer();
-    redoLayerId = layer->id();
-    redoBitmap = *static_cast<LayerBitmap*>(layer)->
+    mRedoLayerId = layer->id();
+    mRedoBitmap = *static_cast<LayerBitmap*>(layer)->
             getLastBitmapImageAtFrame(editor->currentFrame());
 
     setText(description);
@@ -225,33 +225,36 @@ BitmapReplaceCommand::BitmapReplaceCommand(const BitmapImage* undoBitmap,
 
 void BitmapReplaceCommand::undo()
 {
-    Layer* layer = editor()->layers()->findLayerById(undoLayerId);
+    Layer* layer = editor()->layers()->findLayerById(mUndoLayerId);
     if (!layer) {
         return setObsolete(true);
     }
 
-    static_cast<LayerBitmap*>(layer)->replaceKeyFrame(&undoBitmap);
+    static_cast<LayerBitmap*>(layer)->replaceKeyFrame(&mUndoBitmap);
 
     UndoRedoCommand::undo();
 
-    editor()->scrubTo(undoBitmap.pos());
+    editor()->scrubTo(mUndoBitmap.pos());
 }
 
 void BitmapReplaceCommand::redo()
 {
-    Layer* layer = editor()->layers()->findLayerById(redoLayerId);
+    Layer* layer = editor()->layers()->findLayerById(mRedoLayerId);
     if (!layer) {
         return setObsolete(true);
     }
 
+    // Ignore automatic redo when added to undo stack
+    if (isFirstRedo()) {
+        UndoRedoCommand::redo();
+        setFirstRedo(false); return;
+    }
+
+    static_cast<LayerBitmap*>(layer)->replaceKeyFrame(&mRedoBitmap);
+
     UndoRedoCommand::redo();
 
-    // Ignore automatic redo when added to undo stack
-    if (isFirstRedo()) { setFirstRedo(false); return; }
-
-    static_cast<LayerBitmap*>(layer)->replaceKeyFrame(&redoBitmap);
-
-    editor()->scrubTo(redoBitmap.pos());
+    editor()->scrubTo(mRedoBitmap.pos());
 }
 
 VectorReplaceCommand::VectorReplaceCommand(const VectorImage* undoVector,
@@ -302,79 +305,40 @@ void VectorReplaceCommand::redo()
     editor()->scrubTo(redoVector.pos());
 }
 
-TransformCommand::TransformCommand(const QRectF& undoSelectionRect,
-                                   const QPointF& undoTranslation,
-                                   const qreal undoRotationAngle,
-                                   const qreal undoScaleX,
-                                   const qreal undoScaleY,
-                                   const QPointF& undoTransformAnchor,
-                                   const bool roundPixels,
-                                   const QString& description,
+TransformBitmapCommand::TransformBitmapCommand(const QString& description,
                                    Editor* editor,
-                                   QUndoCommand *parent) : UndoRedoCommand(editor, parent)
+                                   BitmapReplaceCommand *parent) : UndoRedoCommand(editor, parent)
 {
-    this->roundPixels = roundPixels;
-
-    this->undoSelectionRect = undoSelectionRect;
-    this->undoAnchor = undoTransformAnchor;
-    this->undoTranslation = undoTranslation;
-    this->undoRotationAngle = undoRotationAngle;
-    this->undoScaleX = undoScaleX;
-    this->undoScaleY = undoScaleY;
-
-    auto selectMan = editor->select();
-    redoSelectionRect = selectMan->mySelectionRect();
-    redoAnchor = selectMan->currentTransformAnchor();
-    redoTranslation = selectMan->myTranslation();
-    redoRotationAngle = selectMan->myRotation();
-    redoScaleX = selectMan->myScaleX();
-    redoScaleY = selectMan->myScaleY();
-
+    mParent = parent;
     setText(description);
 }
 
-void TransformCommand::undo()
+void TransformBitmapCommand::undo()
 {
     UndoRedoCommand::undo();
-    apply(undoSelectionRect,
-          undoTranslation,
-          undoRotationAngle,
-          undoScaleX,
-          undoScaleY,
-          undoAnchor,
-          roundPixels);
+
+    apply(mParent->undoBitmap()->selectionState());
 }
 
-void TransformCommand::redo()
+void TransformBitmapCommand::redo()
 {
     UndoRedoCommand::redo();
 
     // Ignore automatic redo when added to undo stack
     if (isFirstRedo()) { setFirstRedo(false); return; }
 
-    apply(redoSelectionRect,
-          redoTranslation,
-          redoRotationAngle,
-          redoScaleX,
-          redoScaleY,
-          redoAnchor,
-          roundPixels);
+    apply(mParent->redoBitmap()->selectionState());
 }
 
-void TransformCommand::apply(const QRectF& selectionRect,
-                             const QPointF& translation,
-                             const qreal rotationAngle,
-                             const qreal scaleX,
-                             const qreal scaleY,
-                             const QPointF& selectionAnchor,
-                             const bool roundPixels)
+void TransformBitmapCommand::apply(const SelectionBitmapState& state)
 {
-    auto selectMan = editor()->select();
-    selectMan->setSelection(selectionRect);
-    selectMan->setTransformAnchor(selectionAnchor);
-    selectMan->setTranslation(translation);
-    selectMan->setRotation(rotationAngle);
-    selectMan->setScale(scaleX, scaleY);
 
-    selectMan->calculateSelectionTransformation();
+    if (!state.selectionGeometry.isEmpty()) {
+        auto selectionEditor = editor()->select()->activeBitmapEditor();
+        if (!selectionEditor) {
+            editor()->select()->createEditor();
+        }
+    }
+
+    editor()->select()->notifySelectionChanged();
 }

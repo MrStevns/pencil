@@ -84,7 +84,7 @@ public:
 
     void setSmoothTransform(bool smooth);
 
-    bool isValid() const { return mIsValid; }
+    bool isValid() const;
     void invalidate();
     void invalidateBitmapCache();
 
