@@ -322,7 +322,7 @@ void CanvasPainter::paintCurrentBitmapFrame(QPainter& painter, const QRect& blit
 
     const SelectionBitmapState& state = paintedImage->selectionState();
 
-    if (state.selectionImageBounds.isValid()) {
+    if (state.selectionImageBounds.isValid() && !state.transformState.selectionTransform.isIdentity()) {
         paintTransformedSelection(currentBitmapPainter, paintedImage, state);
     } else {
         if (isCurrentLayer && isDrawing)

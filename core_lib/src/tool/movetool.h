@@ -84,7 +84,6 @@ public:
     void pointerReleaseEvent(PointerEvent*) override;
     void pointerMoveEvent(PointerEvent*) override;
 
-    bool leavingThisTool() override;
     bool isActive() const override;
 
     void translateSelection(const PointerEvent* event, const DragState& dragState, SelectionTransformEditor& selectionEditor);
@@ -97,6 +96,9 @@ private: // Bitmap
     void bitmapToolPressEvent(PointerEvent* event, BitmapTool& tool);
     void bitmapToolMoveEvent(PointerEvent* event, BitmapTool& tool);
     void bitmapToolReleaseEvent(PointerEvent* event, BitmapTool& tool);
+
+    void bitmapToolLeaveEvent(BitmapTool& tool);
+    void bitmapToolEnterEvent(BitmapTool& tool);
 
 private: // Vector
     // void vectorToolSetDragState(PointerEvent* event, const SelectionVectorEditor& selectionEditor, VectorTool& tool);
@@ -111,6 +113,8 @@ private: // Perspective Overlay
     void perspectiveToolPressEvent(PointerEvent* event, PerspectiveOverlayTool& tool);
 
 private:
+    bool enteringThisTool() override;
+    bool leavingThisTool() override;
     void setTransformMode(const PointerEvent* event, const DragHandle& dragHandle, const SelectionTransformEditor& selectionEditor, TransformState& transformState);
     void applyTransformation();
     void updateSettings(const SETTING setting);

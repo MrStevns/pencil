@@ -28,6 +28,7 @@ GNU General Public License for more details.
 #include "selectionmanager.h"
 #include "overlaymanager.h"
 #include "undoredomanager.h"
+#include "viewmanager.h"
 #include "scribblearea.h"
 #include "layervector.h"
 #include "layermanager.h"
@@ -235,20 +236,13 @@ void MoveTool::scaleAroundAnchorPoint(const QPointF& canvasPoint, const DragStat
 void MoveTool::applyTransformation()
 {
     SelectionManager* selectMan = mEditor->select();
-    mScribbleArea->applyTransformedSelection();
+    if (!selectMan->selectionTransform().isIdentity()) {
+        mScribbleArea->applyTransformedSelection();
+    }
 
     // When the selection has been applied, a new rect is applied based on the bounding box.
     // This ensures that if the selection has been rotated, it will still fit the bounds of the image.
-    if (selectMan->somethingSelected()) {
-        selectMan->setSelection(selectMan->mapToSelection(QPolygonF(selectMan->mySelectionRect())).boundingRect());
-    }
-}
-
-bool MoveTool::leavingThisTool()
-{
-    TransformTool::leavingThisTool();
-
-    return true;
+    selectMan->setSelection(selectMan->mapToSelection(QPolygonF(selectMan->mySelectionRect())).boundingRect());
 }
 
 bool MoveTool::isActive() const {
@@ -299,4 +293,30 @@ QCursor MoveTool::createCursorForDragHandle(DragHandle handle) const
     cursorPainter.end();
 
     return QCursor(cursorPixmap);
+}
+
+bool MoveTool::leavingThisTool()
+{
+    Layer* currentLayer = currentPaintableLayer();
+    if (currentLayer == nullptr) return false;
+
+    if (currentLayer->type() == Layer::BITMAP)
+    {
+        bitmapToolLeaveEvent(mBitmapTool);
+    }
+
+    return TransformTool::leavingThisTool();
+}
+
+bool MoveTool::enteringThisTool()
+{
+    Layer* currentLayer = currentPaintableLayer();
+    if (currentLayer == nullptr) return false;
+
+    if (currentLayer->type() == Layer::BITMAP)
+    {
+        bitmapToolEnterEvent(mBitmapTool);
+    }
+
+    return TransformTool::enteringThisTool();
 }
