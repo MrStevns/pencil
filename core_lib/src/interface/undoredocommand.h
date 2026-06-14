@@ -49,7 +49,6 @@ protected:
 
 private:
     Editor* mEditor = nullptr;
-    bool mIsFirstRedo = true;
 };
 
 class KeyFrameRemoveCommand : public UndoRedoCommand

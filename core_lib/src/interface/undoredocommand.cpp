@@ -299,12 +299,11 @@ void VectorReplaceCommand::redo()
         return setObsolete(true);
     }
 
-    UndoRedoCommand::redo();
-
     // Ignore automatic redo when added to undo stack
     if (isFirstRedo()) { return; }
 
     static_cast<LayerVector*>(layer)->replaceKeyFrame(&redoVector);
+    UndoRedoCommand::redo();
 
     editor()->scrubTo(redoVector.pos());
 }
@@ -321,7 +320,7 @@ void TransformBitmapCommand::undo()
 {
     UndoRedoCommand::undo();
 
-    apply(mParent->undoBitmap());
+    apply(mParent->undoBitmap()->selectionState());
 }
 
 void TransformBitmapCommand::redo()
