@@ -13,6 +13,7 @@ struct SelectionBitmapState {
     QRect baseImageBounds;
     // The base image cache is constructed from the bitmap image
     QImage baseImageCache;
+    bool baseImageCacheInvalid = true;
 
     /// The geometry of the selection, used to draw the visual selection outline
     QPolygon selectionGeometry;

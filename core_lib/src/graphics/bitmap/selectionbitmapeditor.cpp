@@ -49,7 +49,7 @@ void SelectionBitmapEditor::invalidateBitmapCache()
 
     mState->transformedImage = QImage();
     mState->baseImageCache = QImage();
-    mCacheInvalidated = true;
+    mState->baseImageCacheInvalid = true;
 }
 
 void SelectionBitmapEditor::setSelection(const QRect& rect)
@@ -267,13 +267,13 @@ void SelectionBitmapEditor::createImageCache()
         return;
     }
 
-    if (!mCacheInvalidated) {
+    if (!mState->baseImageCacheInvalid) {
         invalidateBitmapCache();
     }
 
     mState->baseImageCache = *mBitmapImage->copy(mState->selectionImageBounds, mState->selectionGeometry).image();
     mState->baseImageBounds = mState->selectionImageBounds;
-    mCacheInvalidated = false;
+    mState->baseImageCacheInvalid = false;
 }
 
 void SelectionBitmapEditor::resetTransformation()
@@ -351,7 +351,7 @@ void SelectionBitmapEditor::updateTransformedSelectionState()
 {
     if (!mIsValid) { return; }
 
-    if (mCacheInvalidated) {
+    if (mState->baseImageCacheInvalid) {
         createImageCache();
     }
 
