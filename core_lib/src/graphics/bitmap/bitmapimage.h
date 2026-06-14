@@ -184,7 +184,7 @@ public:
         return isSimilar;
     }
 
-    const SelectionBitmapState& selectionState() { return mSelectionState; }
+    const SelectionBitmapState& selectionState() const { return mSelectionState; }
 
     /// keeps the current selection state
     SelectionBitmapState mSelectionState;
