@@ -171,7 +171,6 @@ SOURCES +=  src/graphics/bitmap/bitmapimage.cpp \
     src/structure/layervector.cpp \
     src/structure/object.cpp \
     src/structure/pegbaraligner.cpp \
-    src/structure/selection.cpp \
     src/structure/selectiongeometry.cpp \
     src/structure/selectiontransform.cpp \
     src/structure/soundclip.cpp \
