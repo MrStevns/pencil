@@ -24,6 +24,8 @@ GNU General Public License for more details.
 
 #include "selectionpainter.h"
 
+#include "selection.h"
+
 #include "layer.h"
 
 #include <QRectF>
@@ -40,7 +42,7 @@ class SelectTool : public TransformTool
         QRectF selectionRect;
         QPointF dragFromPoint;
 
-        DragHandle dragHandle = DragHandle::NONE;
+        Selection::DragHandle dragHandle = Selection::DragHandle::NONE;
     };
 
     struct BitmapTool
@@ -98,7 +100,7 @@ protected:
 private:
 
     bool enteringThisTool() override;
-    QCursor createCursorForDragHandle(const DragHandle& dragHandle);
+    QCursor createCursorForDragHandle(const Selection::DragHandle& dragHandle);
 
     QPixmap mCursorPixmapCache = QPixmap(24, 24);
 

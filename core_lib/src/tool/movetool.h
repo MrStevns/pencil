@@ -34,7 +34,7 @@ class MoveTool : public TransformTool
     {
         QPointF startPos;
         qreal dx, dy;
-        DragHandle dragHandle = DragHandle::NONE;
+        Selection::DragHandle dragHandle = Selection::DragHandle::NONE;
 
         DragState() = default;
     };
@@ -72,7 +72,7 @@ public:
     explicit MoveTool(QObject* parent);
     QCursor cursor() override;
 
-    QCursor createCursorForDragHandle(DragHandle handle) const;
+    QCursor createCursorForDragHandle(Selection::DragHandle handle) const;
     QCursor perspectiveToolCreateCursor(PerspectiveMode mode) const;
 
     ToolType type() const override;
@@ -86,9 +86,9 @@ public:
 
     bool isActive() const override;
 
-    void translateSelection(const PointerEvent* event, const DragState& dragState, SelectionTransformEditor& selectionEditor);
-    void rotateSelection(const PointerEvent* event, const TransformState& transformState, SelectionTransformEditor& selectionEditor);
-    void scaleAroundAnchorPoint(const QPointF& canvasPoint, const DragState& dragState, const QPolygonF& selectionPolygon, SelectionTransformEditor& selectionEditor);
+    void translateSelection(const PointerEvent* event, const DragState& dragState, Selection::TransformState& selTransformState, bool lockAxis);
+    void rotateSelection(const PointerEvent* event, const TransformState& transformState, Selection::TransformState& selTransformState);
+    void scaleAroundAnchorPoint(const QPointF& canvasPoint, const DragState& dragState, const QPolygonF& selectionPolygon, Selection::TransformState& selTransformState, bool maintainAspectRatio);
 
 private: // Bitmap
     void bitmapToolTransformSelection(const PointerEvent* event, const BitmapTool& tool);
@@ -115,7 +115,7 @@ private: // Perspective Overlay
 private:
     bool enteringThisTool() override;
     bool leavingThisTool() override;
-    void setTransformMode(const PointerEvent* event, const DragHandle& dragHandle, const SelectionTransformEditor& selectionEditor, TransformState& transformState);
+    void setTransformMode(const PointerEvent* event, const Selection::DragHandle& dragHandle, const Selection::TransformState& selectionTransformState, TransformState& transformState);
     void applyTransformation();
     void updateSettings(const SETTING setting);
 

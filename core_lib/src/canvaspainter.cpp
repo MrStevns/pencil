@@ -62,22 +62,6 @@ void CanvasPainter::setViewTransform(const QTransform view, const QTransform vie
     }
 }
 
-void CanvasPainter::setTransformedSelection(QRect selection, QTransform transform)
-{
-    // Make sure that the selection is not empty
-    if (selection.width() > 0 && selection.height() > 0)
-    {
-        mSelection = selection;
-        mSelectionTransform = transform;
-        mRenderTransform = true;
-    }
-    else
-    {
-        // Otherwise we shouldn't be in transformation mode
-        ignoreTransformedSelection();
-    }
-}
-
 void CanvasPainter::ignoreTransformedSelection()
 {
     mRenderTransform = false;
@@ -321,8 +305,9 @@ void CanvasPainter::paintCurrentBitmapFrame(QPainter& painter, const QRect& blit
     currentBitmapPainter.drawImage(paintedImage->topLeft(), *paintedImage->image());
 
     const SelectionBitmapState& state = paintedImage->selectionState();
+    const QTransform& transform = Selection::toTransform(state.transformState);
 
-    if (state.selectionImageBounds.isValid() && !state.transformState.selectionTransform.isIdentity()) {
+    if (state.selectionImageBounds.isValid() && !transform.isIdentity()) {
         paintTransformedSelection(currentBitmapPainter, paintedImage, state);
     } else {
         if (isCurrentLayer && isDrawing)
@@ -370,9 +355,11 @@ void CanvasPainter::paintTransformedSelection(
     if (!state.transformedImage.isNull()) {
         painter.drawImage(state.transformedImageBounds, state.transformedImage);
     } else {
+
+        const QTransform& transform = Selection::toTransform(state.transformState);
         // While we wait for the transformed image to be rendered, show a low quality version
         painter.save();
-        painter.setTransform(state.transformState.selectionTransform, true);
+        painter.setTransform(transform, true);
         painter.drawImage(state.baseImageBounds, state.baseImageCache);
         painter.restore();
     }

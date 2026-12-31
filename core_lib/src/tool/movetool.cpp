@@ -179,18 +179,23 @@ void MoveTool::pointerReleaseEvent(PointerEvent* event)
     }
 }
 
- void MoveTool::setTransformMode(const PointerEvent* event, const DragHandle& dragHandle, const SelectionTransformEditor& selectionEditor, TransformState& transformState)
+void MoveTool::setTransformMode(const PointerEvent* event,
+                                const Selection::DragHandle& dragHandle,
+                                const Selection::TransformState& selectionTransformState,
+                                TransformState& transformState)
 {
     const Qt::KeyboardModifiers keyMod = event->modifiers();
     const QPointF& canvasPos = event->canvasPos();
-    if (dragHandle == DragHandle::NONE) {
+    if (dragHandle == Selection::DragHandle::NONE) {
         return;
     }
 
-    if (dragHandle == DragHandle::CENTER) {
+    if (dragHandle == Selection::DragHandle::INSIDE) {
 
         if (keyMod == Qt::ControlModifier) {
-            transformState.rotatedAngle = selectionEditor.angleFromPoint(canvasPos, selectionEditor.currentAnchorPoint()) - selectionEditor.rotationAngle();
+            transformState.rotatedAngle = Selection::angleFromPoint(selectionTransformState,
+                                                                    canvasPos,
+                                                                    selectionTransformState.anchorPoint) - selectionTransformState.rotatedAngle;
             transformState.transformMode = TransformMode::ROTATE;
         }
         else
@@ -202,15 +207,15 @@ void MoveTool::pointerReleaseEvent(PointerEvent* event)
     }
 }
 
-void MoveTool::translateSelection(const PointerEvent* event, const DragState& dragState, SelectionTransformEditor& selectionEditor)
+void MoveTool::translateSelection(const PointerEvent* event, const DragState& dragState, Selection::TransformState& selTransformState, bool lockAxis)
 {
     QPointF delta = (event->canvasPos() - dragState.startPos).toPoint();
     QPointF newPos = QPointF(dragState.dx, dragState.dy) + delta;
 
-    selectionEditor.setTranslation(newPos);
+    Selection::translate(selTransformState, newPos, lockAxis);
 }
 
-void MoveTool::rotateSelection(const PointerEvent* event, const TransformState& transformState, SelectionTransformEditor& selectionEditor)
+void MoveTool::rotateSelection(const PointerEvent* event, const TransformState& transformState, Selection::TransformState& selTransformState)
 {
     if (transformState.transformMode != TransformMode::ROTATE) {
         return;
@@ -222,15 +227,15 @@ void MoveTool::rotateSelection(const PointerEvent* event, const TransformState& 
         rotationIncrement = mRotationIncrementPref;
     }
 
-    QPointF anchorPoint = selectionEditor.currentAnchorPoint();
-    qreal newAngle = selectionEditor.angleFromPoint(event->canvasPos(), anchorPoint) - transformState.rotatedAngle;
+    QPointF anchorPoint = selTransformState.anchorPoint;
+    qreal newAngle = Selection::angleFromPoint(selTransformState, event->canvasPos(), anchorPoint) - transformState.rotatedAngle;
 
-    selectionEditor.rotate(newAngle, rotationIncrement);
+    Selection::rotate(selTransformState, newAngle, rotationIncrement);
 }
 
-void MoveTool::scaleAroundAnchorPoint(const QPointF& canvasPoint, const DragState& dragState, const QPolygonF& selectionPolygon, SelectionTransformEditor& selectionEditor)
+void MoveTool::scaleAroundAnchorPoint(const QPointF& canvasPoint, const DragState& dragState, const QPolygonF& selectionPolygon, Selection::TransformState& selTransformState, bool maintainAspectRatio)
 {
-    selectionEditor.scaleAroundAnchorPoint(dragState.dragHandle, selectionPolygon, canvasPoint);
+    Selection::scaleAroundAnchorPoint(selTransformState, dragState.dragHandle, selectionPolygon, canvasPoint, maintainAspectRatio);
 }
 
 void MoveTool::applyTransformation()
@@ -260,7 +265,7 @@ Layer* MoveTool::currentPaintableLayer()
     return layer;
 }
 
-QCursor MoveTool::createCursorForDragHandle(DragHandle handle) const
+QCursor MoveTool::createCursorForDragHandle(Selection::DragHandle handle) const
 {
     QPixmap cursorPixmap = QPixmap(24, 24);
 
@@ -270,19 +275,19 @@ QCursor MoveTool::createCursorForDragHandle(DragHandle handle) const
 
     switch(handle)
     {
-    case DragHandle::TOP_LEFT:
-    case DragHandle::BOTTOM_RIGHT:
+    case Selection::DragHandle::TOP_LEFT:
+    case Selection::DragHandle::BOTTOM_RIGHT:
     {
         cursorPainter.drawImage(QPoint(6,6),QImage("://icons/general/cursor-diagonal-left.svg"));
         break;
     }
-    case DragHandle::TOP_RIGHT:
-    case DragHandle::BOTTOM_LEFT:
+    case Selection::DragHandle::TOP_RIGHT:
+    case Selection::DragHandle::BOTTOM_LEFT:
     {
         cursorPainter.drawImage(QPoint(6,6),QImage("://icons/general/cursor-diagonal-right.svg"));
         break;
     }
-    case DragHandle::CENTER:
+    case Selection::DragHandle::INSIDE:
     {
         cursorPainter.drawImage(QPoint(6,6),QImage("://icons/general/cursor-move.svg"));
         break;

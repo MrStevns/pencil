@@ -54,7 +54,7 @@ void MoveTool::bitmapToolPressEvent(PointerEvent* event, BitmapTool& tool)
     selectionEditor->setTransformAnchor(selectionEditor->resolveAnchorPoint(canvasPos, handleTolerance));
 
     bitmapToolSetDragState(event, *selectionEditor, tool);
-    setTransformMode(event, tool.dragState.dragHandle, selectionEditor->transformEditor(), tool.transformState);
+    setTransformMode(event, tool.dragState.dragHandle, selectionEditor->transformState(), tool.transformState);
 }
 
 void MoveTool::bitmapToolMoveEvent(PointerEvent *event, BitmapTool& tool)
@@ -133,27 +133,27 @@ void MoveTool::bitmapToolTransformSelection(const PointerEvent* event, const Bit
     {
         const Qt::KeyboardModifiers keyMod = event->modifiers();
 
-        selectionEditor->maintainAspectRatio(keyMod == Qt::ShiftModifier);
-        selectionEditor->lockMovementToAxis(keyMod == Qt::ShiftModifier);
+        bool maintainAspectRatio = keyMod == Qt::ShiftModifier;
+        bool lockAxis = keyMod == Qt::ShiftModifier;
 
         switch (tool.transformState.transformMode)
         {
         case TransformMode::TRANSLATE: {
-            translateSelection(event, tool.dragState, selectionEditor->editTransformEditor());
+            translateSelection(event, tool.dragState, selectionEditor->editTransformState(), lockAxis);
             break;
         }
         case TransformMode::SCALE: {
-            scaleAroundAnchorPoint(event->canvasPos().toPoint(), tool.dragState, selectionEditor->selectionPolygon(), selectionEditor->editTransformEditor());
+            scaleAroundAnchorPoint(event->canvasPos().toPoint(), tool.dragState, selectionEditor->selectionPolygon(), selectionEditor->editTransformState(), maintainAspectRatio);
             break;
         }
         case TransformMode::ROTATE: {
-            rotateSelection(event, tool.transformState, selectionEditor->editTransformEditor());
+            rotateSelection(event, tool.transformState, selectionEditor->editTransformState());
             break;
         }
         default:
             break;
         }
-        selectionEditor->calculateSelectionTransformation();
+        selectionEditor->renderSelection();
     }
 }
 

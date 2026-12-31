@@ -83,7 +83,7 @@ bool SelectTool::enteringThisTool()
     return TransformTool::enteringThisTool();
 }
 
-QCursor SelectTool::createCursorForDragHandle(const DragHandle& dragHandle)
+QCursor SelectTool::createCursorForDragHandle(const Selection::DragHandle& dragHandle)
 {
     mCursorPixmapCache.fill(QColor(255, 255, 255, 0));
     QPainter cursorPainter(&mCursorPixmapCache);
@@ -91,24 +91,24 @@ QCursor SelectTool::createCursorForDragHandle(const DragHandle& dragHandle)
 
     switch(dragHandle)
     {
-    case DragHandle::TOP_LEFT:
-    case DragHandle::BOTTOM_RIGHT:
+    case Selection::DragHandle::TOP_LEFT:
+    case Selection::DragHandle::BOTTOM_RIGHT:
     {
         cursorPainter.drawPixmap(QPoint(6,6),QPixmap("://icons/general/cursor-diagonal-left.svg"));
         break;
     }
-    case DragHandle::TOP_RIGHT:
-    case DragHandle::BOTTOM_LEFT:
+    case Selection::DragHandle::TOP_RIGHT:
+    case Selection::DragHandle::BOTTOM_LEFT:
     {
         cursorPainter.drawPixmap(QPoint(6,6),QPixmap("://icons/general/cursor-diagonal-right.svg"));
         break;
     }
-    case DragHandle::CENTER:
+    case Selection::DragHandle::INSIDE:
     {
         cursorPainter.drawPixmap(QPoint(6,6),QPixmap("://icons/general/cursor-move.svg"));
         break;
     }
-    case DragHandle::NONE:
+    case Selection::DragHandle::NONE:
         cursorPainter.drawPixmap(QPoint(3,3), QPixmap(":icons/general/cross.png"));
         break;
     default:

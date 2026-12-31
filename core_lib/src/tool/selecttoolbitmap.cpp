@@ -42,7 +42,7 @@ void SelectTool::bitmapToolPressEvent(PointerEvent* event, BitmapTool& tool)
     else
     {
         tool.dragState.selectionRect = QRectF();
-        tool.dragState.dragHandle = DragHandle::NONE;
+        tool.dragState.dragHandle = Selection::DragHandle::NONE;
         tool.selectionSet = false;
     }
 
@@ -71,7 +71,7 @@ void SelectTool::bitmapToolMoveEvent(PointerEvent* event, BitmapTool& tool)
 
     if (mScribbleArea->isPointerInUse())
     {
-        if (!tool.selectionSet || tool.dragState.dragHandle == DragHandle::NONE) {
+        if (!tool.selectionSet || tool.dragState.dragHandle == Selection::DragHandle::NONE) {
             // When there's no existing selection, create one based on the anchor
             tool.dragState.selectionRect = QRectF(canvasPos, tool.dragState.dragFromPoint);
         } else {
@@ -100,7 +100,7 @@ void SelectTool::bitmapToolReleaseEvent(PointerEvent*, BitmapTool& tool) const
         mEditor->select()->resetSelectionProperties();
         tool.selectionSet = false;
     }
-    else if (tool.selectionSet && tool.dragState.dragHandle == DragHandle::NONE && newSelection.isEmpty())
+    else if (tool.selectionSet && tool.dragState.dragHandle == Selection::DragHandle::NONE && newSelection.isEmpty())
     {
         // The user clicked outside the selection, so discard it
         mEditor->select()->resetSelectionProperties();
@@ -122,18 +122,18 @@ void SelectTool::bitmapToolReleaseEvent(PointerEvent*, BitmapTool& tool) const
 QRectF SelectTool::bitmapToolDragSelection(const QRectF& selection, const QPointF& currentPoint, const DragState& dragState) const
 {
     QRectF newSelection = selection;
-    DragHandle dragHandle = dragState.dragHandle;
+    Selection::DragHandle dragHandle = dragState.dragHandle;
 
     QPointF offset = currentPoint - dragState.dragFromPoint;
-    if (dragHandle == DragHandle::TOP_LEFT) {
+    if (dragHandle == Selection::DragHandle::TOP_LEFT) {
         newSelection.adjust(offset.x(), offset.y(), 0, 0);
-    } else if (dragHandle == DragHandle::TOP_RIGHT) {
+    } else if (dragHandle == Selection::DragHandle::TOP_RIGHT) {
         newSelection.adjust(0, offset.y(), offset.x(), 0);
-    } else if (dragHandle == DragHandle::BOTTOM_RIGHT) {
+    } else if (dragHandle == Selection::DragHandle::BOTTOM_RIGHT) {
         newSelection.adjust(0, 0, offset.x(), offset.y());
-    } else if (dragHandle == DragHandle::BOTTOM_LEFT) {
+    } else if (dragHandle == Selection::DragHandle::BOTTOM_LEFT) {
         newSelection.adjust(offset.x(), 0, 0, offset.y());
-    } else if (dragHandle == DragHandle::CENTER) {
+    } else if (dragHandle == Selection::DragHandle::INSIDE) {
         newSelection.translate(offset.x(), offset.y());
     }
 

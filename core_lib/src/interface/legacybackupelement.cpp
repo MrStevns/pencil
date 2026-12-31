@@ -59,8 +59,6 @@ void BackupLegacyBitmapElement::restore(Editor* editor)
     selectMan->setScale(scaleX, scaleY);
     selectMan->setTranslation(translation);
 
-    selectMan->calculateSelectionTransformation();
-
     emit editor->frameModified(this->frame);
 }
 
@@ -108,7 +106,6 @@ void BackupLegacyVectorElement::restore(Editor* editor)
     selectMan->setRotation(rotationAngle);
     selectMan->setScale(scaleX, scaleY);
     selectMan->setTranslation(translation);
-    selectMan->calculateSelectionTransformation();
 
     emit editor->frameModified(this->frame);
 

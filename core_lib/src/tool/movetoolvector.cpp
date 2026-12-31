@@ -53,7 +53,7 @@ void MoveTool::vectorToolPressEvent(PointerEvent* event, VectorTool& tool)
     vectorToolCreateSelection(canvasPos, keyMod);
 
     // vectorToolSetDragState(event, *selectionEditor, tool);
-    setTransformMode(event, tool.dragState.dragHandle, selectionEditor->transformEditor(), tool.transformState);
+    setTransformMode(event, tool.dragState.dragHandle, selectionEditor->transformState(), tool.transformState);
 }
 
 // void MoveTool::bitmapToolSetDragState(PointerEvent* event, const SelectionVectorEditor& selectionEditor, VectorTool& tool)

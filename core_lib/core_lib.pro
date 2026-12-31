@@ -74,8 +74,7 @@ HEADERS +=  \
     src/structure/layersound.h \
     src/structure/layervector.h \
     src/structure/pegbaraligner.h \
-    src/structure/selectiontransformeditor.h \
-    src/structure/selectiontransformstate.h \
+    src/structure/selection.h \
     src/structure/soundclip.h \
     src/structure/object.h \
     src/structure/objectdata.h \
@@ -172,7 +171,9 @@ SOURCES +=  src/graphics/bitmap/bitmapimage.cpp \
     src/structure/layervector.cpp \
     src/structure/object.cpp \
     src/structure/pegbaraligner.cpp \
-    src/structure/selectiontransformeditor.cpp \
+    src/structure/selection.cpp \
+    src/structure/selectiongeometry.cpp \
+    src/structure/selectiontransform.cpp \
     src/structure/soundclip.cpp \
     src/structure/objectdata.cpp \
     src/structure/filemanager.cpp \

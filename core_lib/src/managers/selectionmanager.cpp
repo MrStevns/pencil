@@ -249,17 +249,6 @@ void SelectionManager::setScale(qreal scaleX, qreal scaleY)
     }
 }
 
-void SelectionManager::setSelectionTransform(const QTransform& transform)
-{
-    switch (mWorkingLayer->type())
-    {
-    case Layer::BITMAP:
-        return mActiveBitmapEditor->setTransform(transform);
-    default:
-        return;
-    }
-}
-
 void SelectionManager::deleteSelection()
 {
     emit needDeleteSelection();
@@ -288,17 +277,6 @@ SelectionBitmapEditor* SelectionManager::activeBitmapEditor()
     return mActiveBitmapEditor;
 }
 
-QPointF SelectionManager::getSelectionAnchorPoint() const
-{
-    switch (mWorkingLayer->type())
-    {
-    case Layer::BITMAP:
-        return mActiveBitmapEditor->getSelectionAnchorPoint();
-    default:
-        return QPointF();
-    }
-}
-
 QPolygonF SelectionManager::getSelectionPolygon() const
 {
     switch (mWorkingLayer->type())
@@ -310,14 +288,14 @@ QPolygonF SelectionManager::getSelectionPolygon() const
     }
 }
 
-DragHandle SelectionManager::resolveHandleMode(const QPointF& point, qreal tolerance) const
+Selection::DragHandle SelectionManager::resolveHandleMode(const QPointF& point, qreal tolerance) const
 {
     switch (mWorkingLayer->type())
     {
     case Layer::BITMAP:
         return mActiveBitmapEditor->resolveHandleMode(point, tolerance);
     default:
-        return DragHandle::NONE;
+        return Selection::DragHandle::NONE;
     }
 }
 
@@ -354,34 +332,12 @@ bool SelectionManager::isSelectionValid() const
     }
 }
 
-void SelectionManager::maintainAspectRatio(bool state)
+void SelectionManager::translate(QPointF newPos, bool lockAxis)
 {
     switch (mWorkingLayer->type())
     {
     case Layer::BITMAP:
-        return mActiveBitmapEditor->maintainAspectRatio(state);
-    default:
-        return;
-    }
-}
-
-void SelectionManager::lockMovementToAxis(bool state)
-{
-    switch (mWorkingLayer->type())
-    {
-    case Layer::BITMAP:
-        return mActiveBitmapEditor->lockMovementToAxis(state);
-    default:
-        return;
-    }
-}
-
-void SelectionManager::translate(QPointF newPos)
-{
-    switch (mWorkingLayer->type())
-    {
-    case Layer::BITMAP:
-        return mActiveBitmapEditor->translate(newPos);
+        return mActiveBitmapEditor->translate(newPos, lockAxis);
     default:
         break;
     }
@@ -551,18 +507,6 @@ void SelectionManager::setSmoothTransform(bool smoothTransform)
     }
 
     notifySelectionChanged();
-}
-
-void SelectionManager::calculateSelectionTransformation()
-{
-    switch (mWorkingLayer->type())
-    {
-    case Layer::BITMAP:
-        mActiveBitmapEditor->calculateSelectionTransformation();
-        break;
-    default:
-        break;
-    }
 }
 
 /**

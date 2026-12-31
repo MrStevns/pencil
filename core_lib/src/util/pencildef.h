@@ -96,16 +96,6 @@ enum class TransformMode
     SCALE,
 };
 
-enum class DragHandle
-{
-    NONE,
-    CENTER,
-    TOP_LEFT,
-    TOP_RIGHT,
-    BOTTOM_LEFT,
-    BOTTOM_RIGHT
-};
-
 inline LayerVisibility& operator++(LayerVisibility& vis)
 {
     return vis = (vis == LayerVisibility::ALL) ? LayerVisibility::CURRENTONLY : static_cast<LayerVisibility>(static_cast<int>(vis)+1);

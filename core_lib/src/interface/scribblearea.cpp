@@ -430,23 +430,19 @@ void ScribbleArea::keyEventForSelection(QKeyEvent* event)
     switch (event->key())
     {
     case Qt::Key_Right:
-        selectMan->translate(QPointF(1, 0));
-        selectMan->calculateSelectionTransformation();
+        selectMan->translate(QPointF(1, 0), false);
         emit mEditor->frameModified(mEditor->currentFrame());
         return;
     case Qt::Key_Left:
-        selectMan->translate(QPointF(-1, 0));
-        selectMan->calculateSelectionTransformation();
+        selectMan->translate(QPointF(-1, 0), false);
         emit mEditor->frameModified(mEditor->currentFrame());
         return;
     case Qt::Key_Up:
-        selectMan->translate(QPointF(0, -1));
-        selectMan->calculateSelectionTransformation();
+        selectMan->translate(QPointF(0, -1), false);
         emit mEditor->frameModified(mEditor->currentFrame());
         return;
     case Qt::Key_Down:
-        selectMan->translate(QPointF(0, 1));
-        selectMan->calculateSelectionTransformation();
+        selectMan->translate(QPointF(0, 1), false);
         emit mEditor->frameModified(mEditor->currentFrame());
         return;
     case Qt::Key_Return:

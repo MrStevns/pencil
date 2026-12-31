@@ -76,19 +76,13 @@ public:
     void setSelection(const QRectF& rect);
     void deselect();
 
-    void translate(QPointF point);
+    void translate(QPointF point, bool lockAxis);
     void rotate(qreal angle, qreal lockedAngle);
     void scale(qreal sX, qreal sY);
-    void maintainAspectRatio(bool state);
-
-    /** @brief Locks movement either horizontally or vertically depending on drag direction
-     *  @param state */
-    void lockMovementToAxis(bool state);
 
     bool somethingSelected() const;
     bool isSelectionValid() const;
 
-    void setSelectionTransform(const QTransform& transform);
     void resetSelectionTransform();
 
     /** @brief SelectionManager::resetSelectionTransformProperties
@@ -103,11 +97,10 @@ public:
     qreal selectionTolerance() const;
 
     QPointF currentTransformAnchor() const;
-    QPointF getSelectionAnchorPoint() const;
 
     void setTransformAnchor(const QPointF& point);
 
-    DragHandle resolveHandleMode(const QPointF& point, qreal tolerance) const;
+    Selection::DragHandle resolveHandleMode(const QPointF& point, qreal tolerance) const;
 
     QRectF mySelectionRect() const;
     qreal myRotation() const;
@@ -129,9 +122,6 @@ public:
     QPolygonF mapFromLocalSpace(const QPolygonF& polygon) const;
 
     QPolygonF getSelectionPolygon() const;
-
-    /// This should be called to update the selection transform
-    void calculateSelectionTransformation();
 
     bool isOutsideSelectionArea(const QPointF& point, qreal tolerance) const;
 

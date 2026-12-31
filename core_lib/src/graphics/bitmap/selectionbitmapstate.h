@@ -1,7 +1,7 @@
 #ifndef SELECTIONBITMAPSTATE_H
 #define SELECTIONBITMAPSTATE_H
 
-#include "selectiontransformstate.h"
+#include "selection.h"
 
 #include <QPointF>
 #include <QTransform>
@@ -28,7 +28,7 @@ struct SelectionBitmapState {
     ///
 
     // The editor that owns the current transformation
-    SelectionTransformState transformState;
+    Selection::TransformState transformState;
 
     // Padding to account for pixels being out of bound when rotating
     int boundsPadding = 2;

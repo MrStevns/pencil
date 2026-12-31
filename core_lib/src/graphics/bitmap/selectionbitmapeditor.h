@@ -1,7 +1,7 @@
 #ifndef SELECTIONBITMAPEDITOR_H
 #define SELECTIONBITMAPEDITOR_H
 
-#include "selectiontransformeditor.h"
+#include "selection.h"
 #include "selectionbitmapstate.h"
 #include "bitmapselectionrenderworker.h"
 
@@ -24,10 +24,9 @@ public:
     void setScale(qreal scaleX, qreal scaleY);
     void setTransform(const QTransform& transform);
 
-    void translate(const QPointF& point);
+    void translate(const QPointF& point, bool lockAxis);
     void rotate(qreal rotationAngle, qreal angleIncrement);
     void scale(qreal scaleX, qreal scaleY);
-    void scaleAroundAnchorPoint(DragHandle handle, QPointF position);
 
     bool belongsTo(int keyPos) const;
 
@@ -39,9 +38,6 @@ public:
 
     QPolygonF mapFromLocalSpace(const QPolygonF& polygon) const;
 
-    void maintainAspectRatio(const bool state);
-    void lockMovementToAxis(const bool state);
-
     QRect selectionRect() const;
     QPolygon selectionPolygon() const;
     qreal rotation() const;
@@ -52,7 +48,7 @@ public:
 
     void flipSelection(bool flipVertical);
 
-    DragHandle resolveHandleMode(const QPointF& point, qreal selectionTolerance) const;
+    Selection::DragHandle resolveHandleMode(const QPointF& point, qreal selectionTolerance) const;
 
     QPointF resolveAnchorPoint(const QPointF& currentPoint, const qreal tolerance) const;
     QPointF currentAnchorPoint() const;
@@ -60,7 +56,7 @@ public:
 
     QPointF alignedPositionToAxis(QPointF currentPoint) const;
 
-    void updateTransformedSelectionState();
+    void renderSelection();
 
     int id() const { return mId; }
 
@@ -68,10 +64,6 @@ public:
     void deleteSelection();
 
     bool jobRunning() const;
-
-    void calculateSelectionTransformation();
-
-    QPointF getSelectionAnchorPoint() const;
 
     qreal angleFromPoint(const QPointF& point, const QPointF& anchorPoint) const;
 
@@ -88,8 +80,8 @@ public:
     void invalidate();
     void invalidateBitmapCache();
 
-    SelectionTransformEditor& editTransformEditor() { return mTransformEditor; }
-    const SelectionTransformEditor& transformEditor() const { return mTransformEditor; }
+    const Selection::TransformState& transformState() { return mState->transformState; }
+    Selection::TransformState& editTransformState() { return mState->transformState; }
 
     void onRenderJobDone(int jobId);
 
@@ -104,8 +96,6 @@ private:
     // When this value is valid, is means that all state should memory wise be intact
     // for example when the Editor has been created with a valid BitmapImage ptr.
     bool mIsValid = false;
-
-    SelectionTransformEditor mTransformEditor;
 
     /// Creates a copy of the editor based on the selection that was set
     void createImageCache();

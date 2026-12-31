@@ -49,7 +49,7 @@ void SelectTool::vectorToolPressEvent(PointerEvent* event, VectorTool& tool)
     }
     else
     {
-        tool.dragState.dragHandle = DragHandle::TOP_LEFT;
+        tool.dragState.dragHandle = Selection::DragHandle::TOP_LEFT;
         tool.selectionSet = false;
     }
 

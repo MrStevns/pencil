@@ -19,7 +19,6 @@ SelectionBitmapEditor::SelectionBitmapEditor(BitmapImage* bitmapImage)
 
     mBitmapImage = bitmapImage;
     mState = &mBitmapImage->mSelectionState;
-    mTransformEditor = SelectionTransformEditor(&mBitmapImage->mSelectionState.transformState);
     mIsValid = true;
     mRenderJob = renderWorker().generateId();
     mId += 1;
@@ -38,7 +37,6 @@ void SelectionBitmapEditor::invalidate()
         mBitmapImage = nullptr;
     }
     mState = nullptr;
-    mTransformEditor.invalidate();
     mIsValid = false;
     renderWorker().cancelAndRemove(mRenderJob);
 }
@@ -67,8 +65,9 @@ void SelectionBitmapEditor::setSelection(const QPolygon& polygon)
     // As such we adjust the bounds.
     mState->selectionImageBounds = polygon.boundingRect().adjusted(0, 0,-1,-1);
 
-    mTransformEditor.resetState();
-    mTransformEditor.setTransformAnchor(mTransformEditor.resolveAnchorPoint(QPoint(), mState->selectionGeometry, 0));
+    Selection::resetTransformState(mState->transformState);
+    QPointF anchor = Selection::resolveAnchor(mState->transformState, QPointF(), mState->selectionGeometry, 0);
+    Selection::setAnchor(mState->transformState, anchor);
 
     createImageCache();
 }
@@ -94,62 +93,51 @@ bool SelectionBitmapEditor::jobRunning() const
 qreal SelectionBitmapEditor::rotation() const
 {
     if (!mIsValid) { return 0; }
-    return mTransformEditor.rotationAngle();
+    return mState->transformState.rotatedAngle;
 }
 
 qreal SelectionBitmapEditor::scaleX() const
 {
     if (!mIsValid) { return 1; }
-    return mTransformEditor.scaleX();
+    return mState->transformState.scaleX;
 }
 
 qreal SelectionBitmapEditor::scaleY() const
 {
     if (!mIsValid) { return 1; }
-    return mTransformEditor.scaleY();
+    return mState->transformState.scaleY;
 }
 
 QPointF SelectionBitmapEditor::translation() const
 {
     if (!mIsValid) { return QPointF(); }
 
-    return mTransformEditor.translation();
+    return mState->transformState.translation;
 }
 
 QTransform SelectionBitmapEditor::transform() const
 {
     if (!mIsValid) { return QTransform(); }
-    return mTransformEditor.transform();
-}
-
-void SelectionBitmapEditor::scaleAroundAnchorPoint(DragHandle handle, QPointF position)
-{
-    if (!mIsValid) { return; }
-    mTransformEditor.scaleAroundAnchorPoint(handle, mState->selectionGeometry, position);
+    return Selection::toTransform(mState->transformState);
 }
 
 void SelectionBitmapEditor::setTranslation(const QPointF& point)
 {
     if (!mIsValid) { return; }
-    mTransformEditor.setTranslation(point);
+    mState->transformState.translation = point;
 }
 
 void SelectionBitmapEditor::setRotation(qreal rotationAngle)
 {
     if (!mIsValid) { return; }
-    mTransformEditor.setRotation(rotationAngle);
+    mState->transformState.rotatedAngle = rotationAngle;
 }
 
 void SelectionBitmapEditor::setScale(qreal scaleX, qreal scaleY)
 {
     if (!mIsValid) { return; }
-    mTransformEditor.setScale(scaleX, scaleY);
-}
-
-void SelectionBitmapEditor::setTransform(const QTransform& transform)
-{
-    if (!mIsValid) { return; }
-    mTransformEditor.setTransform(transform);
+    mState->transformState.scaleX = scaleX;
+    mState->transformState.scaleY = scaleY;
 }
 
 void SelectionBitmapEditor::setSmoothTransform(bool smooth)
@@ -157,7 +145,7 @@ void SelectionBitmapEditor::setSmoothTransform(bool smooth)
     if (!mIsValid) { return; }
     mState->smoothTransform = smooth;
 
-    updateTransformedSelectionState();
+    renderSelection();
 }
 
 bool SelectionBitmapEditor::belongsTo(int keyPos) const
@@ -167,95 +155,70 @@ bool SelectionBitmapEditor::belongsTo(int keyPos) const
     return keyPos == mBitmapImage->pos();
 }
 
-DragHandle SelectionBitmapEditor::resolveHandleMode(const QPointF& point, qreal selectionTolerance) const
+Selection::DragHandle SelectionBitmapEditor::resolveHandleMode(const QPointF& point, qreal selectionTolerance) const
 {
-    if (!mIsValid) { return DragHandle::NONE; }
-    return mTransformEditor.resolveHandleMode(point, mState->selectionGeometry, selectionTolerance);
+    if (!mIsValid) { return Selection::DragHandle::NONE; }
+    return Selection::hitHandle(mState->transformState, point, mState->selectionGeometry, selectionTolerance);
 }
 
 QPointF SelectionBitmapEditor::currentAnchorPoint() const
 {
     if (!mIsValid) { return QPointF(); }
-    return mTransformEditor.currentAnchorPoint();
+    return mState->transformState.anchorPoint;
 }
 
 void SelectionBitmapEditor::setTransformAnchor(const QPointF& anchorPoint)
 {
     if (!mIsValid) { return; }
-    mTransformEditor.setTransformAnchor(anchorPoint);
+    Selection::setAnchor(mState->transformState, anchorPoint);
 }
 
-void SelectionBitmapEditor::translate(const QPointF& point)
+void SelectionBitmapEditor::translate(const QPointF& point, bool lockAxis)
 {
     if (!mIsValid) { return; }
-    mTransformEditor.translate(point.toPoint());
+    Selection::translate(mState->transformState, point, lockAxis);
 }
 
 void SelectionBitmapEditor::rotate(qreal rotationAngle, qreal angleIncrement)
 {
     if (!mIsValid) { return; }
-    mTransformEditor.rotate(rotationAngle, angleIncrement);
+    Selection::rotate(mState->transformState, rotationAngle, angleIncrement);
 }
 
 void SelectionBitmapEditor::scale(qreal scaleX, qreal scaleY)
 {
     if (!mIsValid) { return; }
-    mTransformEditor.scale(scaleX, scaleY);
+    Selection::scale(mState->transformState, scaleX, scaleY);
 }
 
 QPointF SelectionBitmapEditor::mapToSelection(const QPointF& point) const
 {
     if (!mIsValid) { return QPointF(); }
-    return mTransformEditor.mapToSelection(point);
+    return Selection::mapToSelection(mState->transformState, point);
 }
 
 QPointF SelectionBitmapEditor::mapFromLocalSpace(const QPointF& point) const
 {
     if (!mIsValid) { return QPointF(); }
-    return mTransformEditor.mapFromLocalSpace(point);
+    return Selection::mapFromLocalSpace(mState->transformState, point);
 }
 
 QPolygonF SelectionBitmapEditor::mapToSelection(const QPolygonF& polygon) const
 {
     if (!mIsValid) { return QPolygonF(); }
-    return mTransformEditor.mapToSelection(polygon);
+    return Selection::mapToSelection(mState->transformState, polygon);
 }
 
 QPolygonF SelectionBitmapEditor::mapFromLocalSpace(const QPolygonF& polygon) const
 {
     if (!mIsValid) { return QPolygonF(); }
-    return mTransformEditor.mapFromLocalSpace(polygon);
-}
-
-void SelectionBitmapEditor::calculateSelectionTransformation()
-{
-    if (!mIsValid) { return; }
-    mTransformEditor.calculateSelectionTransformation();
-    updateTransformedSelectionState();
+    return Selection::mapFromLocalSpace(mState->transformState, polygon);
 }
 
 qreal SelectionBitmapEditor::angleFromPoint(const QPointF &point, const QPointF &anchorPoint) const
 {
     if (!mIsValid) { return 0; }
-    return mTransformEditor.angleFromPoint(point, anchorPoint);
-}
-
-void SelectionBitmapEditor::lockMovementToAxis(const bool state)
-{
-    if (!mIsValid) { return; }
-    mTransformEditor.lockMovementToAxis(state);
-}
-
-QPointF SelectionBitmapEditor::alignedPositionToAxis(QPointF currentPoint) const
-{
-    if (!mIsValid) { return QPointF(); }
-    return mTransformEditor.alignedPositionToAxis(currentPoint);
-}
-
-void SelectionBitmapEditor::maintainAspectRatio(const bool state)
-{
-    if (!mIsValid) { return; }
-    mTransformEditor.maintainAspectRatio(state);
+    return Selection::angleFromPoint(mState->transformState, point, anchorPoint);
 }
 
 void SelectionBitmapEditor::createImageCache()
@@ -279,7 +242,7 @@ void SelectionBitmapEditor::createImageCache()
 void SelectionBitmapEditor::resetTransformation()
 {
     if (!mIsValid) { return; }
-    mTransformEditor.resetState();
+    Selection::resetTransformState(mState->transformState);
 }
 
 void SelectionBitmapEditor::resetSelectionProperties()
@@ -306,9 +269,7 @@ bool SelectionBitmapEditor::isSelectionValid() const
 void SelectionBitmapEditor::flipSelection(bool flipVertical)
 {
     if (!mIsValid) { return; }
-    mTransformEditor.flipSelection(flipVertical);
-
-    calculateSelectionTransformation();
+    Selection::flip(mState->transformState, flipVertical);
 }
 
 void SelectionBitmapEditor::discardChanges()
@@ -325,18 +286,10 @@ void SelectionBitmapEditor::deleteSelection()
     }
 }
 
-QPointF SelectionBitmapEditor::getSelectionAnchorPoint() const
-{
-    if (!mIsValid) { return QPointF(); }
-    if (!somethingSelected()) { return QPointF(); }
-
-    return mTransformEditor.currentAnchorPoint();
-}
-
 QPointF SelectionBitmapEditor::resolveAnchorPoint(const QPointF& currentPoint, const qreal tolerance) const
 {
     if (!mIsValid) { return QPointF(); }
-    return mTransformEditor.resolveAnchorPoint(currentPoint, mState->selectionGeometry, tolerance);
+    return Selection::resolveAnchor(mState->transformState, currentPoint, mState->selectionGeometry, tolerance);
 }
 
 bool SelectionBitmapEditor::isOutsideSelectionArea(const QPointF& point, qreal tolerance) const
@@ -344,10 +297,10 @@ bool SelectionBitmapEditor::isOutsideSelectionArea(const QPointF& point, qreal t
     if (!mIsValid) { return true; }
     if (!somethingSelected()) { return true; }
 
-    return mTransformEditor.isOutsideSelection(point, mState->selectionGeometry, tolerance);
+    return Selection::isOutside(mState->transformState, point, mState->selectionGeometry, tolerance);
 }
 
-void SelectionBitmapEditor::updateTransformedSelectionState()
+void SelectionBitmapEditor::renderSelection()
 {
     if (!mIsValid) { return; }
 
@@ -359,7 +312,7 @@ void SelectionBitmapEditor::updateTransformedSelectionState()
     job.jobId = mRenderJob;
     job.baseCache = mState->baseImageCache;
     job.baseCacheBounds = mState->baseImageBounds;
-    job.transform = mState->transformState.selectionTransform;
+    job.transform = Selection::toTransform(mState->transformState);
     job.smoothTransform = mState->smoothTransform;
 
     job.padding = mState->boundsPadding;

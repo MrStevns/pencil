@@ -203,8 +203,8 @@ void SmudgeTool::pointerMoveEvent(PointerEvent* event)
                     // Use the previous dirty bound and extend it with the current dirty bound
                     // this ensures that we won't get painting artifacts
                     blit.extend(vectorImage->getBoundsOfTransformedCurves().toRect());
-                    selectMan->setSelectionTransform(QTransform().translate(offsetFromPressPos().x(), offsetFromPressPos().y()));
-                    vectorImage->setSelectionTransformation(selectMan->selectionTransform());
+                    QTransform translatedT = QTransform().translate(offsetFromPressPos().x(), offsetFromPressPos().y());
+                    vectorImage->setSelectionTransformation(translatedT);
                     blit.extend(vectorImage->getBoundsOfTransformedCurves().toRect());
 
                     // And now tell the widget to update the portion in local coordinates
